@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="description" content="DailyMate — Pendamping Harian & Kuliah dengan Login Google" />
+  <link rel="manifest" href="manifest.json" />
+  <title>DailyMate — Pendamping Harian &amp; Kuliah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --paper: #f6f5fb;
+      --surface: #ffffff;
+      --track: #ede9f7;
+      --line: #e4def2;
+      --ink: #1e1b2e;
+      --dim: #645e78;
+      --purple: #6d28d9;
+      --purple-hover: #5b21b6;
+      --pale: #f2edff;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow: 0 8px 28px rgba(30, 27, 46, 0.06);
+    }
+
+    html.night {
+      --paper: #12101d;
+      --surface: #1b182a;
+      --track: #26223a;
+      --line: #312c49;
+      --ink: #f3f1fa;
+      --dim: #a39cb8;
+      --purple: #8b5cf6;
+      --purple-hover: #7c3aed;
+      --pale: #282047;
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary {
+      background: var(--purple);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background: var(--purple-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-soft {
+      background: var(--track);
+      color: var(--ink);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .btn-soft:hover { background: var(--pale); color: var(--purple); }
+
+    .input-dm {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-dm:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dim);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--track); color: var(--ink); }
+    .nav-btn.active { background: var(--pale); color: var(--purple); }
+
+    .bottom-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex: 1;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dim);
+      border-radius: 12px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .bottom-tab.active {
+      color: var(--purple);
+      background: var(--pale);
+    }
+
+    .scenery {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(139, 92, 246, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.16), transparent 38%),
+        var(--paper);
+    }
+
+    .dm-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 16, 29, 0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .dm-dialog {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    @media (min-width: 1024px) {
+      .toast-box { bottom: 28px; }
+    }
+
+    .wallet {
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 55%, #4f46e5 100%);
+      color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(91, 33, 182, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toastContainer"></div>
+  <div id="modalContainer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // === KONFIGURASI DEFAULT GOOGLE OAUTH ===
+      // Ganti string kosong di bawah dengan Client ID Google Cloud Console Anda:
+      // Contoh: '1234567890-abcdefg.apps.googleusercontent.com'
+      const DEFAULT_GOOGLE_CLIENT_ID = '496255251714-h6vs9853638pkq7uqef3a05t9qk96u5a.apps.googleusercontent.com';
+
+      const CLIENT_ID_KEY = 'dailymate_google_client_id';
+      const SESSION_KEY = 'dailymate_auth_session_v1';
+      const THEME_KEY = 'dailymate_theme_v1';
+      const LEGACY_WORKSPACE_KEY = 'dailymate_workspace_v2';
+
+      const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      const COURSE_COLORS = {
+        indigo: { bg: '#eef2ff', text: '#4338ca', bar: '#4f46e5', darkBg: 'rgba(79,70,229,0.2)' },
+        sky: { bg: '#e0f2fe', text: '#0369a1', bar: '#0284c7', darkBg: 'rgba(2,132,199,0.2)' },
+        emerald: { bg: '#d1fae5', text: '#047857', bar: '#059669', darkBg: 'rgba(5,150,105,0.2)' },
+        amber: { bg: '#fef3c7', text: '#b45309', bar: '#d97706', darkBg: 'rgba(217,119,6,0.2)' },
+        rose: { bg: '#ffe4e6', text: '#be123c', bar: '#e11d48', darkBg: 'rgba(225,29,72,0.2)' },
+        violet: { bg: '#ede9fe', text: '#6d28d9', bar: '#7c3aed', darkBg: 'rgba(124,58,237,0.2)' }
+      };
+
+      const NAV_ITEMS = [
+        { id: 'home', label: 'Beranda', icon: 'home', bottom: true },
+        { id: 'schedule', label: 'Jadwal', icon: 'calendar-days', bottom: true },
+        { id: 'courses', label: 'Kuliah', icon: 'graduation-cap', bottom: true },
+        { id: 'notes', label: 'Catatan', icon: 'sticky-note', bottom: false },
+        { id: 'finance', label: 'Keuangan', icon: 'wallet', bottom: true },
+        { id: 'productivity', label: 'Produktivitas', icon: 'check-circle-2', bottom: false },
+        { id: 'settings', label: 'Pengaturan', icon: 'settings', bottom: false }
+      ];
+
+      function safeGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function safeGetStr(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStr(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRp(num) {
+        const n = Number(num) || 0;
+        return 'Rp' + Math.abs(n).toLocaleString('id-ID');
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - off).toISOString().slice(0, 10);
+      }
+
+      function getTodayDayLabel() {
+        const map = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        return map[new Date().getDay()];
+      }
+
+      function createEmptyWorkspace() {
+        return {
+          version: 2,
+          schedules: [],
+          tasks: [],
+          notes: [],
+          courses: [],
+          habits: [],
+          weeklyFocus: [0, 0, 0, 0, 0, 0, 0],
+          dailyFocusTarget: 240,
+          finance: {
+            wallet: { name: 'Dompet Utama', opening: 0, start: todayISO() },
+            monthlyBudget: 1500000,
+            transactions: [],
+            bills: []
+          }
+        };
+      }
+
+      function createDemoWorkspace() {
+        const t = todayISO();
+        return {
+          version: 2,
+          schedules: [
+            { id: 'sc1', day: getTodayDayLabel(), time: '08:00', endTime: '09:40', title: 'Kuliah Kalkulus & Pemodelan', location: 'Gedung E1 Lt. 2', category: 'Kuliah', status: 'selesai', notes: 'Bawa modul bab 4' },
+            { id: 'sc2', day: getTodayDayLabel(), time: '13:00', endTime: '14:40', title: 'Praktikum Termodinamika', location: 'Lab Operasi Teknik', category: 'Kuliah', status: 'berlangsung', notes: 'Gunakan jas lab' },
+            { id: 'sc3', day: getTodayDayLabel(), time: '19:30', endTime: '21:00', title: 'Rapat Koordinasi HMJ', location: 'Sekretariat', category: 'Organisasi', status: 'mendatang', notes: 'Finalisasi rundown seminar' },
+            { id: 'sc4', day: 'Jum', time: '10:00', endTime: '11:30', title: 'Review Laporan Kelompok', location: 'Perpustakaan Pusat', category: 'Tugas', status: 'mendatang', notes: 'Siapkan draft Bab 3' }
+          ],
+          tasks: [
+            { id: 'tk1', title: 'Kumpulkan laporan praktikum modul 3', course: 'Termodinamika', dueLabel: 'Besok, 23:59', priority: 'Tinggi', completed: false },
+            { id: 'tk2', title: 'Latihan soal deret Fourier', course: 'Kalkulus II', dueLabel: 'Jumat', priority: 'Sedang', completed: false },
+            { id: 'tk3', title: 'Revisi slide presentasi', course: 'Bahasa Inggris Teknik', dueLabel: 'Selesai', priority: 'Rendah', completed: true }
+          ],
+          notes: [
+            { id: 'nt1', title: 'Ringkasan Neraca Massa', content: 'Input - Output + Generasi - Konsumsi = Akumulasi. Untuk sistem steady state, akumulasi bernilai nol.', category: 'Kuliah', updatedAt: t, pinned: true },
+            { id: 'nt2', title: 'Checklist Belanja Bulanan', content: 'Beras 5kg, telur, kopi, sabun mandi, pulsa & paket data kampus.', category: 'Keuangan', updatedAt: t, pinned: false }
+          ],
+          courses: [
+            { id: 'cr1', code: 'TK201', name: 'Termodinamika Teknik', lecturer: 'Dr. Budi Santoso', schedule: 'Sen & Rab, 13:00', room: 'E1-204', credits: 3, completedMeetings: 9, totalMeetings: 16, colorKey: 'indigo' },
+            { id: 'cr2', code: 'TK204', name: 'Kalkulus & Pemodelan', lecturer: 'Prof. Siti Aminah', schedule: 'Sel & Kam, 08:00', room: 'E2-101', credits: 3, completedMeetings: 11, totalMeetings: 16, colorKey: 'emerald' },
+            { id: 'cr3', code: 'TK209', name: 'Operasi Teknik Kimia I', lecturer: 'Ir. Andi Wijaya', schedule: 'Jum, 08:00', room: 'Lab-3', credits: 2, completedMeetings: 6, totalMeetings: 16, colorKey: 'amber' }
+          ],
+          habits: [
+            { id: 'hb1', name: 'Baca materi 20 menit', streak: 6, doneToday: true },
+            { id: 'hb2', name: 'Minum air 2 liter', streak: 4, doneToday: false },
+            { id: 'hb3', name: 'Olahraga ringan', streak: 2, doneToday: false }
+          ],
+          weeklyFocus: [120, 180, 95, 210, 165, 60, 45],
+          dailyFocusTarget: 240,
+          finance: {
+            wallet: { name: 'Rekening & Dompet Dina', opening: 1250000, start: t },
+            monthlyBudget: 1500000,
+            transactions: [
+              { id: 'tx1', type: 'masuk', title: 'Kiriman Bulanan', category: 'Uang Saku', date: t, amount: 1500000, notes: 'Transfer awal bulan', payment: 'Transfer', voided: false },
+              { id: 'tx2', type: 'keluar', title: 'Makan Siang Kantin', category: 'Makan', date: t, amount: 22000, notes: 'Nasi ayam + es teh', payment: 'QRIS', voided: false },
+              { id: 'tx3', type: 'keluar', title: 'Print Modul & Fotokopi', category: 'Kuliah', date: t, amount: 18500, notes: 'Modul Termo Bab 4', payment: 'Tunai', voided: false },
+              { id: 'tx4', type: 'keluar', title: 'Paket Data Internet', category: 'Tagihan', date: t, amount: 85000, notes: 'Kuota bulanan', payment: 'E-Wallet', voided: false }
+            ],
+            bills: [
+              { id: 'bl1', title: 'Kos Bulanan', amount: 650000, cycle: 'Bulanan', dueDay: 5, paid: false },
+              { id: 'bl2', title: 'Langganan Cloud Notes', amount: 29000, cycle: 'Bulanan', dueDay: 18, paid: true }
+            ]
+          }
+        };
+      }
+
+      // === APP STATE ===
+      const state = {
+        auth: safeGet(SESSION_KEY, null), // { provider: 'google'|'demo'|'local', sub, name, email, picture }
+        clientId: DEFAULT_GOOGLE_CLIENT_ID || safeGetStr(CLIENT_ID_KEY, ''),
+        page: 'home',
+        dark: safeGetStr(THEME_KEY, 'light') === 'dark',
+        selectedDay: getTodayDayLabel(),
+        searchQuery: '',
+        noteFilter: 'Semua',
+        txFilter: 'Semua',
+        workspace: createEmptyWorkspace(),
+        timer: {
+          seconds: 25 * 60,
+          running: false,
+          mode: 'Fokus 25m',
+          intervalId: null
+        },
+        googleButtonRendered: false
+      };
+
+      function getWorkspaceKey(auth) {
+        if (!auth) return null;
+        if (auth.provider === 'demo') return null; // Demo mode tidak menimpa data asli
+        return 'dailymate_user_' + (auth.sub || 'local_guest');
+      }
+
+      function loadWorkspaceForAuth() {
+        if (!state.auth) return;
+        if (state.auth.provider === 'demo') {
+          state.workspace = createDemoWorkspace();
+          return;
+        }
+        const key = getWorkspaceKey(state.auth);
+        let saved = safeGet(key, null);
+        if (!saved) {
+          // Coba migrasi dari dailymate_workspace_v2 jika ada
+          const legacy = safeGet(LEGACY_WORKSPACE_KEY, null);
+          if (legacy && typeof legacy === 'object') {
+            saved = Object.assign(createEmptyWorkspace(), legacy);
+            safeSet(key, saved);
+          } else {
+            saved = createEmptyWorkspace();
+          }
+        }
+        state.workspace = saved;
+      }
+
+      function persistWorkspace() {
+        if (!state.auth || state.auth.provider === 'demo') return;
+        const key = getWorkspaceKey(state.auth);
+        if (key) safeSet(key, state.workspace);
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('night', state.dark);
+        safeSetStr(THEME_KEY, state.dark ? 'dark' : 'light');
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast-box';
+        el.textContent = msg;
+        container.innerHTML = '';
+        container.appendChild(el);
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          if (container.contains(el)) el.remove();
+        }, 2800);
+      }
+
+      // === GOOGLE IDENTITY SERVICES ===
+      function decodeJwtPayload(token) {
+        try {
+          const part = token.split('.')[1];
+          const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+          const json = decodeURIComponent(atob(b64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+          return JSON.parse(json);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function handleGoogleCredential(response) {
+        const payload = decodeJwtPayload(response && response.credential);
+        if (!payload || !payload.sub) {
+          showToast('Gagal membaca profil Google.');
+          return;
+        }
+        state.auth = {
+          provider: 'google',
+          sub: payload.sub,
+          name: payload.name || payload.email || 'Pengguna Google',
+          email: payload.email || '',
+          picture: payload.picture || ''
+        };
+        safeSet(SESSION_KEY, state.auth);
+        loadWorkspaceForAuth();
+        state.page = 'home';
+        showToast('Berhasil masuk sebagai ' + state.auth.name);
+        render();
+      }
+
+      function initGoogleSignInButton() {
+        const container = document.getElementById('googleSignInBtnSlot');
+        if (!container) return;
+        const cid = (state.clientId || '').trim();
+        if (!cid) {
+          container.innerHTML = '';
+          return;
+        }
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try {
+            window.google.accounts.id.initialize({
+              client_id: cid,
+              callback: handleGoogleCredential,
+              auto_select: false
+            });
+            container.innerHTML = '';
+            window.google.accounts.id.renderButton(container, {
+              theme: state.dark ? 'filled_black' : 'outline',
+              size: 'large',
+              type: 'standard',
+              shape: 'pill',
+              text: 'signin_with',
+              width: 280,
+              logo_alignment: 'left'
+            });
+            state.googleButtonRendered = true;
+          } catch (e) {
+            container.innerHTML = '<div class="text-xs text-center" style="color:var(--warn)">Google Sign-In aktif setelah file dihosting di HTTPS/localhost dengan Client ID valid.</div>';
+          }
+        } else {
+          setTimeout(() => {
+            if (!state.auth && document.getElementById('googleSignInBtnSlot')) {
+              initGoogleSignInButton();
+            }
+          }, 600);
+        }
+      }
+
+      function loginDemo() {
+        state.auth = {
+          provider: 'demo',
+          sub: 'demo_dina',
+          name: 'Dina (Mode Demo)',
+          email: 'dina.demo@dailymate.local',
+          picture: ''
+        };
+        safeSet(SESSION_KEY, state.auth);
+        loadWorkspaceForAuth();
+        state.page = 'home';
+        showToast('Masuk ke Mode Demo (data contoh Dina)');
+        render();
+      }
+
+      function loginLocal() {
+        state.auth = {
+          provider: 'local',
+          sub: 'local_owner',
+          name: 'Akun Lokal',
+          email: 'Tersimpan di perangkat ini',
+          picture: ''
+        };
+        safeSet(SESSION_KEY, state.auth);
+        loadWorkspaceForAuth();
+        state.page = 'home';
+        showToast('Masuk dengan Akun Lokal');
+        render();
+      }
+
+      function logout() {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try { window.google.accounts.id.disableAutoSelect(); } catch (e) {}
+        }
+        clearInterval(state.timer.intervalId);
+        state.timer.running = false;
+        state.auth = null;
+        safeRemove(SESSION_KEY);
+        showToast('Anda telah keluar');
+        render();
+      }
+
+      // === MODAL HELPER ===
+      function openModal(title, bodyHtml, onSubmit) {
+        const mc = document.getElementById('modalContainer');
+        mc.innerHTML = `
+          <div class="dm-dialog-backdrop" id="modalBackdrop">
+            <div class="dm-dialog" role="dialog" aria-modal="true">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">${esc(title)}</h3>
+                <button type="button" id="modalCloseBtn" class="p-1.5 rounded-lg hover:bg-black/5" aria-label="Tutup">
+                  <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+              </div>
+              <form id="modalForm" class="space-y-3.5">
+                ${bodyHtml}
+                <div class="flex items-center justify-end gap-2 pt-3 border-t" style="border-color:var(--line)">
+                  <button type="button" id="modalCancelBtn" class="btn-soft px-4 py-2 text-sm">Batal</button>
+                  <button type="submit" class="btn-primary px-5 py-2 text-sm">Simpan</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+        refreshIcons();
+        const close = () => { mc.innerHTML = ''; };
+        document.getElementById('modalCloseBtn').addEventListener('click', close);
+        document.getElementById('modalCancelBtn').addEventListener('click', close);
+        document.getElementById('modalBackdrop').addEventListener('click', e => {
+          if (e.target.id === 'modalBackdrop') close();
+        });
+        document.getElementById('modalForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          onSubmit(Object.fromEntries(fd.entries()), e.target);
+          close();
+          persistWorkspace();
+          render();
+        });
+      }
+
+      function confirmDialog(title, message, onConfirm) {
+        const mc = document.getElementById('modalContainer');
+        mc.innerHTML = `
+          <div class="dm-dialog-backdrop" id="modalBackdrop">
+            <div class="dm-dialog" style="max-width:400px">
+              <h3 class="text-lg font-bold mb-2">${esc(title)}</h3>
+              <p class="text-sm mb-5" style="color:var(--dim)">${esc(message)}</p>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="confirmCancel" class="btn-soft px-4 py-2 text-sm">Batal</button>
+                <button type="button" id="confirmOk" class="px-4 py-2 text-sm font-semibold text-white rounded-xl" style="background:var(--danger)">Lanjutkan</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const close = () => { mc.innerHTML = ''; };
+        document.getElementById('confirmCancel').addEventListener('click', close);
+        document.getElementById('modalBackdrop').addEventListener('click', e => {
+          if (e.target.id === 'modalBackdrop') close();
+        });
+        document.getElementById('confirmOk').addEventListener('click', () => {
+          close();
+          onConfirm();
+          persistWorkspace();
+          render();
+        });
+      }
+
+      // === CSV EXPORT AMAN (Anti Formula Injection) ===
+      function csvCell(v) {
+        let s = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function exportFinanceCSV() {
+        const rows = [['Tanggal', 'Tipe', 'Judul', 'Kategori', 'Nominal', 'Metode', 'Catatan']];
+        state.workspace.finance.transactions.filter(t => !t.voided).forEach(t => {
+          rows.push([t.date, t.type, t.title, t.category, t.amount, t.payment || '', t.notes || '']);
+        });
+        const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'DailyMate_Keuangan_' + todayISO() + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV keuangan berhasil diunduh');
+      }
+
+      function exportWorkspaceJSON() {
+        const blob = new Blob([JSON.stringify(state.workspace, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'DailyMate_Backup_' + todayISO() + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh');
+      }
+
+      // === FINANCE CALCS ===
+      function computeFinance() {
+        const f = state.workspace.finance;
+        const active = f.transactions.filter(t => !t.voided);
+        const income = active.filter(t => t.type === 'masuk').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const expense = active.filter(t => t.type === 'keluar').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const balance = Number(f.wallet.opening || 0) + income - expense;
+        const budget = Math.max(Number(f.monthlyBudget || 1), 1);
+        const pct = Math.min(100, Math.round((expense / budget) * 100));
+        return { income, expense, balance, budget, pct, active };
+      }
+
+      // === VIEWS ===
+      function renderLoginScreen() {
+        const hasClientId = Boolean((state.clientId || '').trim());
+        return `
+          <div class="min-h-screen scenery flex items-center justify-center p-4">
+            <div class="panel w-full max-w-md p-6 sm:p-8 text-center">
+              <div class="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center text-white font-extrabold text-2xl shadow-lg" style="background:linear-gradient(135deg,#6d28d9,#4f46e5)">
+                D
+              </div>
+              <h1 class="text-2xl font-extrabold tracking-tight">DailyMate</h1>
+              <p class="text-sm mt-1 mb-6" style="color:var(--dim)">Pendamping Harian &amp; Kuliah dalam satu aplikasi yang terhubung dengan akun Google Anda.</p>
+
+              <div class="space-y-3">
+                ${hasClientId ? `
+                  <div class="flex justify-center py-1" id="googleSignInBtnSlot"></div>
+                ` : `
+                  <button type="button" id="btnGoogleSetupPrompt" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-full border font-semibold text-sm transition hover:shadow-md" style="background:var(--surface);border-color:var(--line);color:var(--ink)">
+                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+                      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4c-7.7 0-14.4 4.3-17.7 10.7z"/>
+                      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+                    </svg>
+                    Hubungkan Login Google (Atur Client ID)
+                  </button>
+                `}
+
+                <button type="button" id="btnLoginDemo" class="btn-primary w-full py-3 text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  Coba Mode Demo (Data Contoh)
+                </button>
+
+                <button type="button" id="btnLoginLocal" class="btn-soft w-full py-2.5 text-sm flex items-center justify-center gap-2">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i>
+                  Lanjut dengan Akun Lokal
+                </button>
+              </div>
+
+              <div class="mt-6 pt-4 border-t text-left space-y-2" style="border-color:var(--line)">
+                <div class="flex items-center justify-between text-xs" style="color:var(--dim)">
+                  <span>Status Google Client ID</span>
+                  <span class="badge" style="background:${hasClientId ? 'var(--ok-bg)' : 'var(--warn-bg)'};color:${hasClientId ? 'var(--ok)' : 'var(--warn)'}">
+                    ${hasClientId ? 'Terpasang' : 'Belum Diatur'}
+                  </span>
+                </div>
+                <button type="button" id="btnConfigClientIdLogin" class="text-xs font-semibold hover:underline" style="color:var(--purple)">
+                  ${hasClientId ? 'Ubah Client ID Google' : 'Pasang Google OAuth Client ID sekarang'}
+                </button>
+              </div>
+
+              <div class="mt-5 flex justify-center">
+                <button type="button" id="btnToggleThemeLogin" class="btn-soft px-3 py-1.5 text-xs flex items-center gap-1.5">
+                  <i data-lucide="${state.dark ? 'sun' : 'moon'}" class="w-3.5 h-3.5"></i>
+                  ${state.dark ? 'Mode Terang' : 'Mode Gelap'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHome() {
+        const w = state.workspace;
+        const fin = computeFinance();
+        const todayDay = getTodayDayLabel();
+        const todaySched = w.schedules.filter(s => s.day === todayDay);
+        const openTasks = w.tasks.filter(t => !t.completed);
+        const todayFocus = w.weeklyFocus[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1] || 0;
+        const focusPct = Math.min(100, Math.round((todayFocus / Math.max(w.dailyFocusTarget || 240, 1)) * 100));
+
+        return `
+          <div class="space-y-5">
+            <div class="wallet p-5 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold opacity-80 uppercase tracking-wider">Halo, ${esc((state.auth.name || 'Teman').split(' ')[0])}</p>
+                  <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Saldo ${esc(w.finance.wallet.name)}</h2>
+                  <p class="text-3xl font-extrabold mt-2">${formatRp(fin.balance)}</p>
+                </div>
+                <button type="button" data-nav="finance" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 transition">
+                  Kelola Keuangan
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/20 text-sm">
+                <div>
+                  <div class="opacity-75 text-xs">Pemasukan</div>
+                  <div class="font-bold mt-0.5">+${formatRp(fin.income)}</div>
+                </div>
+                <div>
+                  <div class="opacity-75 text-xs">Pengeluaran (${fin.pct}% budget)</div>
+                  <div class="font-bold mt-0.5">-${formatRp(fin.expense)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="panel p-4 cursor-pointer" data-nav="schedule">
+                <div class="text-xs font-semibold" style="color:var(--dim)">Jadwal Hari Ini (${todayDay})</div>
+                <div class="text-2xl font-extrabold mt-1">${todaySched.length}</div>
+              </div>
+              <div class="panel p-4 cursor-pointer" data-nav="productivity">
+                <div class="text-xs font-semibold" style="color:var(--dim)">Tugas Aktif</div>
+                <div class="text-2xl font-extrabold mt-1">${openTasks.length}</div>
+              </div>
+              <div class="panel p-4 cursor-pointer" data-nav="courses">
+                <div class="text-xs font-semibold" style="color:var(--dim)">Mata Kuliah</div>
+                <div class="text-2xl font-extrabold mt-1">${w.courses.length}</div>
+              </div>
+              <div class="panel p-4 cursor-pointer" data-nav="productivity">
+                <div class="text-xs font-semibold" style="color:var(--dim)">Fokus Hari Ini</div>
+                <div class="text-2xl font-extrabold mt-1">${focusPct}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold">Jadwal Hari Ini</h3>
+                  <button type="button" data-nav="schedule" class="text-xs font-semibold" style="color:var(--purple)">Lihat semua</button>
+                </div>
+                ${todaySched.length ? `
+                  <div class="space-y-2.5">
+                    ${todaySched.map(s => `
+                      <div class="p-3 rounded-xl flex items-center justify-between gap-3" style="background:var(--paper)">
+                        <div>
+                          <div class="font-semibold text-sm">${esc(s.title)}</div>
+                          <div class="text-xs mt-0.5" style="color:var(--dim)">${esc(s.time)}–${esc(s.endTime)} · ${esc(s.location || '-')}</div>
+                        </div>
+                        <span class="badge" style="background:var(--pale);color:var(--purple)">${esc(s.category)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<p class="text-sm py-4" style="color:var(--dim)">Belum ada jadwal untuk hari ${todayDay}.</p>`}
+              </div>
+
+              <div class="panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold">Tugas Prioritas</h3>
+                  <button type="button" data-nav="productivity" class="text-xs font-semibold" style="color:var(--purple)">Kelola tugas</button>
+                </div>
+                ${openTasks.length ? `
+                  <div class="space-y-2.5">
+                    ${openTasks.slice(0, 4).map(t => `
+                      <div class="p-3 rounded-xl flex items-center gap-3" style="background:var(--paper)">
+                        <button type="button" data-toggle-task="${esc(t.id)}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0" style="border-color:var(--purple)">
+                        </button>
+                        <div class="min-w-0 flex-1">
+                          <div class="font-semibold text-sm truncate">${esc(t.title)}</div>
+                          <div class="text-xs" style="color:var(--dim)">${esc(t.course)} · ${esc(t.dueLabel)}</div>
+                        </div>
+                        <span class="badge" style="background:${t.priority === 'Tinggi' ? 'var(--danger-bg)' : 'var(--track)'};color:${t.priority === 'Tinggi' ? 'var(--danger)' : 'var(--dim)'}">${esc(t.priority)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<p class="text-sm py-4" style="color:var(--dim)">Semua tugas sudah selesai!</p>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSchedule() {
+        const items = state.workspace.schedules
+          .filter(s => s.day === state.selectedDay)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Jadwal Harian</h2>
+                <p class="text-sm" style="color:var(--dim)">Atur jadwal kuliah, tugas, dan organisasi.</p>
+              </div>
+              <button type="button" id="btnAddSchedule" class="btn-primary px-4 py-2 text-sm flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+              </button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              ${DAYS.map(d => `
+                <button type="button" data-day="${d}" class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 transition"
+                  style="background:${state.selectedDay === d ? 'var(--purple)' : 'var(--surface)'};color:${state.selectedDay === d ? '#fff' : 'var(--dim)'};border:1px solid var(--line)">
+                  ${d}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-3">
+              ${items.length ? items.map(s => `
+                <div class="panel p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-base">${esc(s.title)}</span>
+                      <span class="badge" style="background:var(--pale);color:var(--purple)">${esc(s.category)}</span>
+                      <span class="badge" style="background:${s.status === 'selesai' ? 'var(--ok-bg)' : s.status === 'berlangsung' ? 'var(--warn-bg)' : 'var(--track)'};color:${s.status === 'selesai' ? 'var(--ok)' : s.status === 'berlangsung' ? 'var(--warn)' : 'var(--dim)'}">${esc(s.status)}</span>
+                    </div>
+                    <div class="text-sm mt-1" style="color:var(--dim)">${esc(s.time)} – ${esc(s.endTime)} · ${esc(s.location || 'Tanpa lokasi')}</div>
+                    ${s.notes ? `<div class="text-xs mt-1" style="color:var(--dim)">${esc(s.notes)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-del-schedule="${esc(s.id)}" class="btn-soft p-2 text-xs" style="color:var(--danger)" title="Hapus">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('') : `
+                <div class="panel p-8 text-center">
+                  <p class="text-sm" style="color:var(--dim)">Belum ada jadwal pada hari <b>${state.selectedDay}</b>.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCourses() {
+        const list = state.workspace.courses;
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Daftar Mata Kuliah</h2>
+                <p class="text-sm" style="color:var(--dim)">Pantau SKS dan progres pertemuan semester ini.</p>
+              </div>
+              <button type="button" id="btnAddCourse" class="btn-primary px-4 py-2 text-sm flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Matkul
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${list.length ? list.map(c => {
+                const col = COURSE_COLORS[c.colorKey] || COURSE_COLORS.indigo;
+                const pct = Math.min(100, Math.round((c.completedMeetings / Math.max(c.totalMeetings || 16, 1)) * 100));
+                return `
+                  <div class="panel p-5">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <span class="badge" style="background:${state.dark ? col.darkBg : col.bg};color:${col.bar}">${esc(c.code)} · ${esc(c.credits)} SKS</span>
+                        <h3 class="font-bold text-lg mt-2">${esc(c.name)}</h3>
+                        <p class="text-xs mt-1" style="color:var(--dim)">${esc(c.lecturer || '-')} · ${esc(c.room || '-')}</p>
+                        <p class="text-xs mt-0.5" style="color:var(--dim)">${esc(c.schedule || '-')}</p>
+                      </div>
+                      <button type="button" data-del-course="${esc(c.id)}" class="p-1.5 rounded-lg" style="color:var(--danger)" title="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <div class="mt-4">
+                      <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                        <span>Pertemuan ${c.completedMeetings}/${c.totalMeetings}</span>
+                        <span style="color:${col.bar}">${pct}%</span>
+                      </div>
+                      <div class="w-full h-2.5 rounded-full overflow-hidden" style="background:var(--track)">
+                        <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${col.bar}"></div>
+                      </div>
+                      <div class="flex justify-end gap-2 mt-3">
+                        <button type="button" data-course-step="${esc(c.id)}" data-delta="-1" class="btn-soft px-3 py-1 text-xs">-1</button>
+                        <button type="button" data-course-step="${esc(c.id)}" data-delta="1" class="btn-primary px-3 py-1 text-xs">+1 Pertemuan</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `
+                <div class="panel p-8 text-center md:col-span-2">
+                  <p class="text-sm" style="color:var(--dim)">Belum ada mata kuliah ditambahkan.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderNotes() {
+        const q = (state.searchQuery || '').toLowerCase();
+        const cats = ['Semua', 'Kuliah', 'Pribadi', 'Keuangan', 'Organisasi'];
+        const list = state.workspace.notes
+          .filter(n => state.noteFilter === 'Semua' || n.category === state.noteFilter)
+          .filter(n => !q || (n.title + ' ' + n.content).toLowerCase().includes(q))
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Catatan</h2>
+                <p class="text-sm" style="color:var(--dim)">Simpan ringkasan materi, ide, dan daftar penting.</p>
+              </div>
+              <button type="button" id="btnAddNote" class="btn-primary px-4 py-2 text-sm flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i> Catatan Baru
+              </button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              ${cats.map(cat => `
+                <button type="button" data-note-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0"
+                  style="background:${state.noteFilter === cat ? 'var(--purple)' : 'var(--surface)'};color:${state.noteFilter === cat ? '#fff' : 'var(--dim)'};border:1px solid var(--line)">
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${list.length ? list.map(n => `
+                <div class="panel p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="badge" style="background:var(--pale);color:var(--purple)">${esc(n.category)}</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-pin-note="${esc(n.id)}" class="p-1.5 rounded-lg" style="color:${n.pinned ? 'var(--purple)' : 'var(--dim)'}" title="Pin">
+                          <i data-lucide="pin" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" data-del-note="${esc(n.id)}" class="p-1.5 rounded-lg" style="color:var(--danger)" title="Hapus">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <h3 class="font-bold text-base">${esc(n.title)}</h3>
+                    <p class="text-sm mt-1 whitespace-pre-wrap" style="color:var(--dim)">${esc(n.content)}</p>
+                  </div>
+                  <div class="text-[11px]" style="color:var(--dim)">Diperbarui: ${esc(n.updatedAt || '-')}</div>
+                </div>
+              `).join('') : `
+                <div class="panel p-8 text-center md:col-span-2">
+                  <p class="text-sm" style="color:var(--dim)">Tidak ada catatan ditemukan.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFinance() {
+        const fin = computeFinance();
+        const txs = fin.active.filter(t => state.txFilter === 'Semua' || t.type === state.txFilter);
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold">Keuangan</h2>
+                <p class="text-sm" style="color:var(--dim)">Catat arus kas, anggaran bulanan, dan ekspor CSV aman.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnExportCSV" class="btn-soft px-3.5 py-2 text-xs flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+                </button>
+                <button type="button" id="btnAddTx" class="btn-primary px-4 py-2 text-sm flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Transaksi
+                </button>
+              </div>
+            </div>
+
+            <div class="wallet p-5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <div class="text-xs opacity-75">Saldo Saat Ini</div>
+                  <div class="text-2xl font-extrabold mt-0.5">${formatRp(fin.balance)}</div>
+                </div>
+                <div>
+                  <div class="text-xs opacity-75">Total Masuk</div>
+                  <div class="text-xl font-bold mt-0.5">+${formatRp(fin.income)}</div>
+                </div>
+                <div>
+                  <div class="text-xs opacity-75">Total Keluar</div>
+                  <div class="text-xl font-bold mt-0.5">-${formatRp(fin.expense)}</div>
+                </div>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs mb-1 opacity-90">
+                  <span>Pemakaian Anggaran (${formatRp(fin.budget)})</span>
+                  <span>${fin.pct}%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/25 overflow-hidden">
+                  <div class="h-full rounded-full bg-white" style="width:${fin.pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">Riwayat Transaksi</h3>
+                <div class="flex gap-1.5">
+                  ${['Semua', 'masuk', 'keluar'].map(f => `
+                    <button type="button" data-tx-filter="${f}" class="px-3 py-1 rounded-full text-xs font-bold"
+                      style="background:${state.txFilter === f ? 'var(--purple)' : 'var(--track)'};color:${state.txFilter === f ? '#fff' : 'var(--dim)'}">
+                      ${f === 'Semua' ? 'Semua' : f === 'masuk' ? 'Masuk' : 'Keluar'}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="divide-y" style="border-color:var(--line)">
+                ${txs.length ? txs.map(t => `
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-sm truncate">${esc(t.title)}</div>
+                      <div class="text-xs" style="color:var(--dim)">${esc(t.category)} · ${esc(t.date)} · ${esc(t.payment || 'Tunai')}</div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      <span class="font-bold text-sm" style="color:${t.type === 'masuk' ? 'var(--ok)' : 'var(--danger)'}">
+                        ${t.type === 'masuk' ? '+' : '-'}${formatRp(t.amount)}
+                      </span>
+                      <button type="button" data-del-tx="${esc(t.id)}" class="p-1.5 rounded-lg" style="color:var(--dim)" title="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join('') : `<p class="text-sm py-5 text-center" style="color:var(--dim)">Belum ada transaksi.</p>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProductivity() {
+        const w = state.workspace;
+        const mm = String(Math.floor(state.timer.seconds / 60)).padStart(2, '0');
+        const ss = String(state.timer.seconds % 60).padStart(2, '0');
+        const maxFocus = Math.max(...w.weeklyFocus, 60);
+
+        return `
+          <div class="space-y-4">
+            <h2 class="text-xl font-extrabold">Produktivitas &amp; Fokus</h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="panel p-5 text-center">
+                <div class="text-xs font-bold uppercase tracking-wider" style="color:var(--purple)">${esc(state.timer.mode)}</div>
+                <div id="focusTimerDisplay" class="text-5xl font-extrabold my-4 tracking-tight">${mm}:${ss}</div>
+                <div class="flex justify-center gap-2">
+                  <button type="button" id="btnTimerToggle" class="btn-primary px-5 py-2 text-sm">
+                    ${state.timer.running ? 'Jeda' : 'Mulai'}
+                  </button>
+                  <button type="button" id="btnTimerReset" class="btn-soft px-4 py-2 text-sm">Reset</button>
+                </div>
+                <div class="flex justify-center gap-2 mt-4">
+                  <button type="button" data-timer-set="15" class="btn-soft px-3 py-1 text-xs">15m</button>
+                  <button type="button" data-timer-set="25" class="btn-soft px-3 py-1 text-xs">25m</button>
+                  <button type="button" data-timer-set="50" class="btn-soft px-3 py-1 text-xs">50m</button>
+                </div>
+              </div>
+
+              <div class="panel p-5">
+                <h3 class="font-bold text-sm mb-3">Fokus Mingguan (menit)</h3>
+                <div class="flex items-end justify-between gap-2 h-36 pt-4">
+                  ${DAYS.map((d, i) => {
+                    const val = w.weeklyFocus[i] || 0;
+                    const h = Math.max(8, Math.round((val / maxFocus) * 100));
+                    return `
+                      <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                        <span class="text-[10px] font-bold" style="color:var(--dim)">${val}</span>
+                        <div class="w-full rounded-t-lg transition-all" style="height:${h}%;background:var(--purple)"></div>
+                        <span class="text-[11px] font-semibold" style="color:var(--dim)">${d}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold">Daftar Tugas</h3>
+                  <button type="button" id="btnAddTask" class="btn-primary px-3 py-1.5 text-xs">+ Tugas</button>
+                </div>
+                <div class="space-y-2">
+                  ${w.tasks.length ? w.tasks.map(t => `
+                    <div class="p-3 rounded-xl flex items-center gap-3" style="background:var(--paper)">
+                      <button type="button" data-toggle-task="${esc(t.id)}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0"
+                        style="border-color:var(--purple);background:${t.completed ? 'var(--purple)' : 'transparent'};color:#fff">
+                        ${t.completed ? '&#10003;' : ''}
+                      </button>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm font-semibold ${t.completed ? 'line-through opacity-60' : ''}">${esc(t.title)}</div>
+                        <div class="text-xs" style="color:var(--dim)">${esc(t.course)} · ${esc(t.dueLabel)}</div>
+                      </div>
+                      <button type="button" data-del-task="${esc(t.id)}" class="p-1" style="color:var(--danger)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  `).join('') : `<p class="text-sm py-3" style="color:var(--dim)">Belum ada tugas.</p>`}
+                </div>
+              </div>
+
+              <div class="panel p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold">Kebiasaan (Habits)</h3>
+                  <button type="button" id="btnAddHabit" class="btn-primary px-3 py-1.5 text-xs">+ Habit</button>
+                </div>
+                <div class="space-y-2">
+                  ${w.habits.length ? w.habits.map(h => `
+                    <div class="p-3 rounded-xl flex items-center justify-between gap-3" style="background:var(--paper)">
+                      <div class="flex items-center gap-3">
+                        <button type="button" data-toggle-habit="${esc(h.id)}" class="w-6 h-6 rounded-full flex items-center justify-center border"
+                          style="border-color:var(--ok);background:${h.doneToday ? 'var(--ok)' : 'transparent'};color:#fff">
+                          ${h.doneToday ? '&#10003;' : ''}
+                        </button>
+                        <div>
+                          <div class="text-sm font-semibold">${esc(h.name)}</div>
+                          <div class="text-xs" style="color:var(--dim)">Streak ${h.streak} hari</div>
+                        </div>
+                      </div>
+                      <button type="button" data-del-habit="${esc(h.id)}" class="p-1" style="color:var(--danger)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  `).join('') : `<p class="text-sm py-3" style="color:var(--dim)">Belum ada kebiasaan.</p>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSettings() {
+        const a = state.auth;
+        return `
+          <div class="space-y-4 max-w-2xl">
+            <h2 class="text-xl font-extrabold">Pengaturan &amp; Akun Google</h2>
+
+            <div class="panel p-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                ${a.picture ? `<img src="${esc(a.picture)}" alt="Avatar" class="w-12 h-12 rounded-full object-cover border" style="border-color:var(--line)" />` : `
+                  <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg" style="background:var(--purple)">
+                    ${esc((a.name || 'U')[0].toUpperCase())}
+                  </div>
+                `}
+                <div>
+                  <div class="font-bold">${esc(a.name)}</div>
+                  <div class="text-xs" style="color:var(--dim)">${esc(a.email)}</div>
+                  <span class="badge mt-1" style="background:${a.provider === 'google' ? 'var(--ok-bg)' : 'var(--pale)'};color:${a.provider === 'google' ? 'var(--ok)' : 'var(--purple)'}">
+                    ${a.provider === 'google' ? 'Terhubung dengan Google' : a.provider === 'demo' ? 'Mode Demo' : 'Akun Lokal'}
+                  </span>
+                </div>
+              </div>
+              <button type="button" id="btnLogout" class="btn-soft px-4 py-2 text-sm" style="color:var(--danger)">Keluar</button>
+            </div>
+
+            <div class="panel p-5 space-y-3">
+              <h3 class="font-bold">Konfigurasi Google OAuth Client ID</h3>
+              <p class="text-xs leading-relaxed" style="color:var(--dim)">
+                Tempel Client ID dari <b>Google Cloud Console</b> (Tipe: Web Application) agar tombol <b>Sign in with Google</b> aktif saat aplikasi dihosting di HTTPS (Netlify, Vercel, GitHub Pages) atau localhost.
+              </p>
+              <div class="flex gap-2">
+                <input type="text" id="inputClientId" class="input-dm" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="${esc(state.clientId)}" />
+                <button type="button" id="btnSaveClientId" class="btn-primary px-4 py-2 text-sm shrink-0">Simpan</button>
+              </div>
+            </div>
+
+            <div class="panel p-5 space-y-3">
+              <h3 class="font-bold">Tampilan &amp; Data</h3>
+              <div class="flex items-center justify-between py-2 border-b" style="border-color:var(--line)">
+                <div>
+                  <div class="text-sm font-semibold">Mode Gelap</div>
+                  <div class="text-xs" style="color:var(--dim)">Gunakan tema malam agar nyaman di mata</div>
+                </div>
+                <button type="button" id="btnToggleThemeSettings" class="btn-soft px-4 py-2 text-xs">
+                  ${state.dark ? 'Aktif (Matikan)' : 'Nonaktif (Aktifkan)'}
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" id="btnBackupJson" class="btn-soft px-4 py-2 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-4 h-4"></i> Backup Data (JSON)
+                </button>
+                <button type="button" id="btnResetData" class="btn-soft px-4 py-2 text-xs font-semibold flex items-center gap-1.5" style="color:var(--danger)">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Semua Data
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // === MAIN RENDER ===
+      function render() {
+        applyTheme();
+        const root = document.getElementById('root');
+        if (!state.auth) {
+          root.innerHTML = renderLoginScreen();
+          refreshIcons();
+          bindLoginEvents();
+          initGoogleSignInButton();
+          return;
+        }
+
+        let contentHtml = '';
+        switch (state.page) {
+          case 'home': contentHtml = renderHome(); break;
+          case 'schedule': contentHtml = renderSchedule(); break;
+          case 'courses': contentHtml = renderCourses(); break;
+          case 'notes': contentHtml = renderNotes(); break;
+          case 'finance': contentHtml = renderFinance(); break;
+          case 'productivity': contentHtml = renderProductivity(); break;
+          case 'settings': contentHtml = renderSettings(); break;
+          default: contentHtml = renderHome();
+        }
+
+        const currentNav = NAV_ITEMS.find(n => n.id === state.page) || NAV_ITEMS[0];
+
+        root.innerHTML = `
+          <div class="min-h-screen flex">
+            <!-- Sidebar Desktop -->
+            <aside class="hidden lg:flex lg:flex-col lg:w-64 p-4 border-r shrink-0 sticky top-0 h-screen" style="background:var(--surface);border-color:var(--line)">
+              <div class="flex items-center gap-2.5 px-2 mb-6">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-extrabold" style="background:linear-gradient(135deg,#6d28d9,#4f46e5)">D</div>
+                <div>
+                  <div class="font-extrabold text-sm leading-tight">DailyMate</div>
+                  <div class="text-[11px]" style="color:var(--dim)">Harian &amp; Kuliah</div>
+                </div>
+              </div>
+
+              <nav class="space-y-1 flex-1">
+                ${NAV_ITEMS.map(n => `
+                  <button type="button" data-nav="${n.id}" class="nav-btn ${state.page === n.id ? 'active' : ''}">
+                    <i data-lucide="${n.icon}" class="w-4 h-4"></i>
+                    <span>${n.label}</span>
+                  </button>
+                `).join('')}
+              </nav>
+
+              <div class="pt-4 border-t mt-4" style="border-color:var(--line)">
+                <div class="flex items-center gap-2.5 px-2">
+                  ${state.auth.picture ? `<img src="${esc(state.auth.picture)}" class="w-8 h-8 rounded-full object-cover" alt="Profil" />` : `
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:var(--purple)">${esc((state.auth.name || 'U')[0].toUpperCase())}</div>
+                  `}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold truncate">${esc(state.auth.name)}</div>
+                    <div class="text-[10px] truncate" style="color:var(--dim)">${state.auth.provider === 'google' ? 'Google Account' : state.auth.provider === 'demo' ? 'Mode Demo' : 'Lokal'}</div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main Column -->
+            <div class="flex-1 flex flex-col min-w-0">
+              <header class="sticky top-0 z-30 border-b px-4 sm:px-6 h-16 flex items-center justify-between gap-3" style="background:var(--surface);border-color:var(--line)">
+                <div class="flex items-center gap-2.5">
+                  <div class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-white font-extrabold text-sm" style="background:var(--purple)">D</div>
+                  <h1 class="font-extrabold text-base sm:text-lg truncate">${esc(currentNav.label)}</h1>
+                  ${state.auth.provider === 'demo' ? `<span class="badge hidden sm:inline-flex" style="background:var(--warn-bg);color:var(--warn)">Demo</span>` : ''}
+                </div>
+                <div class="flex items-center gap-2">
+                  ${state.page === 'notes' ? `
+                    <input id="globalSearch" type="search" value="${esc(state.searchQuery)}" placeholder="Cari catatan..." class="input-dm py-1.5 px-3 text-xs w-36 sm:w-52" />
+                  ` : ''}
+                  <button type="button" id="btnQuickTheme" class="btn-soft p-2" title="Ganti tema">
+                    <i data-lucide="${state.dark ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-nav="settings" class="btn-soft p-2 lg:hidden" title="Pengaturan & Akun">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </header>
+
+              <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-5xl w-full mx-auto">
+                ${contentHtml}
+              </main>
+            </div>
+
+            <!-- Bottom Nav Mobile -->
+            <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t px-2 py-1.5 flex items-center gap-1" style="background:var(--surface);border-color:var(--line)">
+              ${NAV_ITEMS.filter(n => n.bottom).map(n => `
+                <button type="button" data-nav="${n.id}" class="bottom-tab ${state.page === n.id ? 'active' : ''}">
+                  <i data-lucide="${n.icon}" class="w-4 h-4"></i>
+                  <span>${n.label}</span>
+                </button>
+              `).join('')}
+              <button type="button" data-nav="productivity" class="bottom-tab ${state.page === 'productivity' ? 'active' : ''}">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Fokus</span>
+              </button>
+            </nav>
+          </div>
+        `;
+
+        refreshIcons();
+        bindAppEvents();
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // === EVENT BINDERS ===
+      function bindLoginEvents() {
+        const d = document.getElementById('btnLoginDemo');
+        if (d) d.addEventListener('click', loginDemo);
+        const l = document.getElementById('btnLoginLocal');
+        if (l) l.addEventListener('click', loginLocal);
+        const t = document.getElementById('btnToggleThemeLogin');
+        if (t) t.addEventListener('click', () => { state.dark = !state.dark; render(); });
+
+        const openCidModal = () => {
+          openModal('Atur Google OAuth Client ID', `
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color:var(--dim)">Client ID dari Google Cloud Console</label>
+              <input name="clientId" class="input-dm" value="${esc(state.clientId)}" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+              <p class="text-[11px] mt-2 leading-relaxed" style="color:var(--dim)">
+                Pastikan domain tempat aplikasi dihosting sudah ditambahkan ke <b>Authorized JavaScript origins</b> di Google Cloud Console.
+              </p>
+            </div>
+          `, data => {
+            state.clientId = (data.clientId || '').trim();
+            safeSetStr(CLIENT_ID_KEY, state.clientId);
+            showToast(state.clientId ? 'Client ID disimpan!' : 'Client ID dikosongkan.');
+          });
+        };
+
+        const c1 = document.getElementById('btnGoogleSetupPrompt');
+        if (c1) c1.addEventListener('click', openCidModal);
+        const c2 = document.getElementById('btnConfigClientIdLogin');
+        if (c2) c2.addEventListener('click', openCidModal);
+      }
+
+      function bindAppEvents() {
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.page = btn.getAttribute('data-nav');
+            render();
+          });
+        });
+
+        const qt = document.getElementById('btnQuickTheme');
+        if (qt) qt.addEventListener('click', () => { state.dark = !state.dark; render(); });
+
+        const gs = document.getElementById('globalSearch');
+        if (gs) gs.addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const ng = document.getElementById('globalSearch');
+          if (ng) { ng.focus(); ng.setSelectionRange(pos, pos); }
+        });
+
+        // Schedule
+        document.querySelectorAll('[data-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDay = btn.getAttribute('data-day');
+            render();
+          });
+        });
+        const addSch = document.getElementById('btnAddSchedule');
+        if (addSch) addSch.addEventListener('click', () => {
+          openModal('Tambah Jadwal (' + state.selectedDay + ')', `
+            <div><label class="text-xs font-semibold">Judul</label><input required name="title" class="input-dm mt-1" placeholder="Contoh: Kuliah Proses Kimia" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Mulai</label><input required name="time" type="time" value="08:00" class="input-dm mt-1" /></div>
+              <div><label class="text-xs font-semibold">Selesai</label><input required name="endTime" type="time" value="09:40" class="input-dm mt-1" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Kategori</label>
+                <select name="category" class="input-dm mt-1">
+                  <option>Kuliah</option><option>Tugas</option><option>Organisasi</option><option>Pribadi</option>
+                </select>
+              </div>
+              <div><label class="text-xs font-semibold">Status</label>
+                <select name="status" class="input-dm mt-1">
+                  <option>mendatang</option><option>berlangsung</option><option>selesai</option>
+                </select>
+              </div>
+            </div>
+            <div><label class="text-xs font-semibold">Lokasi</label><input name="location" class="input-dm mt-1" placeholder="Ruang / Gedung" /></div>
+            <div><label class="text-xs font-semibold">Catatan</label><input name="notes" class="input-dm mt-1" placeholder="Opsional" /></div>
+          `, d => {
+            state.workspace.schedules.push({ id: uid('sc'), day: state.selectedDay, ...d });
+            showToast('Jadwal ditambahkan');
+          });
+        });
+        document.querySelectorAll('[data-del-schedule]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-schedule');
+            state.workspace.schedules = state.workspace.schedules.filter(s => s.id !== id);
+            persistWorkspace(); render(); showToast('Jadwal dihapus');
+          });
+        });
+
+        // Courses
+        const addCr = document.getElementById('btnAddCourse');
+        if (addCr) addCr.addEventListener('click', () => {
+          openModal('Tambah Mata Kuliah', `
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Kode</label><input required name="code" class="input-dm mt-1" placeholder="TK301" /></div>
+              <div><label class="text-xs font-semibold">SKS</label><input required name="credits" type="number" min="1" max="6" value="3" class="input-dm mt-1" /></div>
+            </div>
+            <div><label class="text-xs font-semibold">Nama Mata Kuliah</label><input required name="name" class="input-dm mt-1" /></div>
+            <div><label class="text-xs font-semibold">Dosen</label><input name="lecturer" class="input-dm mt-1" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Jadwal</label><input name="schedule" class="input-dm mt-1" placeholder="Sen, 08:00" /></div>
+              <div><label class="text-xs font-semibold">Ruang</label><input name="room" class="input-dm mt-1" placeholder="E1-202" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Total Pertemuan</label><input name="totalMeetings" type="number" value="16" min="1" class="input-dm mt-1" /></div>
+              <div><label class="text-xs font-semibold">Warna</label>
+                <select name="colorKey" class="input-dm mt-1">
+                  ${Object.keys(COURSE_COLORS).map(k => `<option value="${k}">${k}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `, d => {
+            state.workspace.courses.push({
+              id: uid('cr'), code: d.code, name: d.name, lecturer: d.lecturer,
+              schedule: d.schedule, room: d.room, credits: Number(d.credits) || 2,
+              completedMeetings: 0, totalMeetings: Number(d.totalMeetings) || 16,
+              colorKey: d.colorKey || 'indigo'
+            });
+            showToast('Mata kuliah ditambahkan');
+          });
+        });
+        document.querySelectorAll('[data-course-step]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-course-step');
+            const delta = Number(btn.getAttribute('data-delta'));
+            const c = state.workspace.courses.find(x => x.id === id);
+            if (!c) return;
+            c.completedMeetings = Math.max(0, Math.min(c.totalMeetings, c.completedMeetings + delta));
+            persistWorkspace(); render();
+          });
+        });
+        document.querySelectorAll('[data-del-course]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-course');
+            state.workspace.courses = state.workspace.courses.filter(c => c.id !== id);
+            persistWorkspace(); render(); showToast('Mata kuliah dihapus');
+          });
+        });
+
+        // Notes
+        document.querySelectorAll('[data-note-cat]').forEach(btn => {
+          btn.addEventListener('click', () => { state.noteFilter = btn.getAttribute('data-note-cat'); render(); });
+        });
+        const addNt = document.getElementById('btnAddNote');
+        if (addNt) addNt.addEventListener('click', () => {
+          openModal('Catatan Baru', `
+            <div><label class="text-xs font-semibold">Judul</label><input required name="title" class="input-dm mt-1" /></div>
+            <div><label class="text-xs font-semibold">Kategori</label>
+              <select name="category" class="input-dm mt-1"><option>Kuliah</option><option>Pribadi</option><option>Keuangan</option><option>Organisasi</option></select>
+            </div>
+            <div><label class="text-xs font-semibold">Isi Catatan</label><textarea required name="content" rows="4" class="input-dm mt-1"></textarea></div>
+          `, d => {
+            state.workspace.notes.unshift({ id: uid('nt'), ...d, updatedAt: todayISO(), pinned: false });
+            showToast('Catatan disimpan');
+          });
+        });
+        document.querySelectorAll('[data-pin-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = state.workspace.notes.find(x => x.id === btn.getAttribute('data-pin-note'));
+            if (n) n.pinned = !n.pinned;
+            persistWorkspace(); render();
+          });
+        });
+        document.querySelectorAll('[data-del-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.workspace.notes = state.workspace.notes.filter(x => x.id !== btn.getAttribute('data-del-note'));
+            persistWorkspace(); render(); showToast('Catatan dihapus');
+          });
+        });
+
+        // Finance
+        const exCsv = document.getElementById('btnExportCSV');
+        if (exCsv) exCsv.addEventListener('click', exportFinanceCSV);
+        document.querySelectorAll('[data-tx-filter]').forEach(btn => {
+          btn.addEventListener('click', () => { state.txFilter = btn.getAttribute('data-tx-filter'); render(); });
+        });
+        const addTx = document.getElementById('btnAddTx');
+        if (addTx) addTx.addEventListener('click', () => {
+          openModal('Tambah Transaksi', `
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Tipe</label>
+                <select name="type" class="input-dm mt-1"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
+              </div>
+              <div><label class="text-xs font-semibold">Tanggal</label><input name="date" type="date" value="${todayISO()}" class="input-dm mt-1" /></div>
+            </div>
+            <div><label class="text-xs font-semibold">Judul</label><input required name="title" class="input-dm mt-1" placeholder="Contoh: Makan siang" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Nominal (Rp)</label><input required name="amount" type="number" min="1" class="input-dm mt-1" /></div>
+              <div><label class="text-xs font-semibold">Kategori</label><input required name="category" class="input-dm mt-1" value="Makan" /></div>
+            </div>
+            <div><label class="text-xs font-semibold">Metode Bayar</label>
+              <select name="payment" class="input-dm mt-1"><option>QRIS</option><option>Tunai</option><option>Transfer</option><option>E-Wallet</option></select>
+            </div>
+          `, d => {
+            state.workspace.finance.transactions.unshift({ id: uid('tx'), ...d, amount: Number(d.amount) || 0, voided: false });
+            showToast('Transaksi dicatat');
+          });
+        });
+        document.querySelectorAll('[data-del-tx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-tx');
+            state.workspace.finance.transactions = state.workspace.finance.transactions.filter(x => x.id !== id);
+            persistWorkspace(); render(); showToast('Transaksi dihapus');
+          });
+        });
+
+        // Productivity
+        document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = state.workspace.tasks.find(x => x.id === btn.getAttribute('data-toggle-task'));
+            if (t) t.completed = !t.completed;
+            persistWorkspace(); render();
+          });
+        });
+        document.querySelectorAll('[data-del-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.workspace.tasks = state.workspace.tasks.filter(x => x.id !== btn.getAttribute('data-del-task'));
+            persistWorkspace(); render();
+          });
+        });
+        const addTk = document.getElementById('btnAddTask');
+        if (addTk) addTk.addEventListener('click', () => {
+          openModal('Tambah Tugas', `
+            <div><label class="text-xs font-semibold">Judul Tugas</label><input required name="title" class="input-dm mt-1" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold">Mata Kuliah</label><input name="course" class="input-dm mt-1" placeholder="Umum" /></div>
+              <div><label class="text-xs font-semibold">Tenggat</label><input name="dueLabel" class="input-dm mt-1" placeholder="Besok" /></div>
+            </div>
+            <div><label class="text-xs font-semibold">Prioritas</label>
+              <select name="priority" class="input-dm mt-1"><option>Tinggi</option><option selected>Sedang</option><option>Rendah</option></select>
+            </div>
+          `, d => {
+            state.workspace.tasks.unshift({ id: uid('tk'), title: d.title, course: d.course || 'Umum', dueLabel: d.dueLabel || '-', priority: d.priority, completed: false });
+            showToast('Tugas ditambahkan');
+          });
+        });
+
+        document.querySelectorAll('[data-toggle-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.workspace.habits.find(x => x.id === btn.getAttribute('data-toggle-habit'));
+            if (h) {
+              h.doneToday = !h.doneToday;
+              h.streak = Math.max(0, h.streak + (h.doneToday ? 1 : -1));
+            }
+            persistWorkspace(); render();
+          });
+        });
+        document.querySelectorAll('[data-del-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.workspace.habits = state.workspace.habits.filter(x => x.id !== btn.getAttribute('data-del-habit'));
+            persistWorkspace(); render();
+          });
+        });
+        const addHb = document.getElementById('btnAddHabit');
+        if (addHb) addHb.addEventListener('click', () => {
+          openModal('Tambah Habit', `
+            <div><label class="text-xs font-semibold">Nama Kebiasaan</label><input required name="name" class="input-dm mt-1" placeholder="Contoh: Membaca 20 menit" /></div>
+          `, d => {
+            state.workspace.habits.push({ id: uid('hb'), name: d.name, streak: 0, doneToday: false });
+            showToast('Habit ditambahkan');
+          });
+        });
+
+        // Timer
+        const tgl = document.getElementById('btnTimerToggle');
+        if (tgl) tgl.addEventListener('click', () => {
+          if (state.timer.running) {
+            clearInterval(state.timer.intervalId);
+            state.timer.running = false;
+            render();
+          } else {
+            state.timer.running = true;
+            clearInterval(state.timer.intervalId);
+            state.timer.intervalId = setInterval(() => {
+              state.timer.seconds -= 1;
+              if (state.timer.seconds <= 0) {
+                clearInterval(state.timer.intervalId);
+                state.timer.running = false;
+                state.timer.seconds = 25 * 60;
+                const idx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+                state.workspace.weeklyFocus[idx] = (state.workspace.weeklyFocus[idx] || 0) + 25;
+                persistWorkspace();
+                showToast('Sesi fokus selesai! +25 menit tercatat.');
+                render();
+                return;
+              }
+              const disp = document.getElementById('focusTimerDisplay');
+              if (disp) {
+                const mm = String(Math.floor(state.timer.seconds / 60)).padStart(2, '0');
+                const ss = String(state.timer.seconds % 60).padStart(2, '0');
+                disp.textContent = mm + ':' + ss;
+              }
+            }, 1000);
+            render();
+          }
+        });
+        const rst = document.getElementById('btnTimerReset');
+        if (rst) rst.addEventListener('click', () => {
+          clearInterval(state.timer.intervalId);
+          state.timer.running = false;
+          state.timer.seconds = 25 * 60;
+          state.timer.mode = 'Fokus 25m';
+          render();
+        });
+        document.querySelectorAll('[data-timer-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            clearInterval(state.timer.intervalId);
+            state.timer.running = false;
+            const mins = Number(btn.getAttribute('data-timer-set')) || 25;
+            state.timer.seconds = mins * 60;
+            state.timer.mode = 'Fokus ' + mins + 'm';
+            render();
+          });
+        });
+
+        // Settings
+        const lo = document.getElementById('btnLogout');
+        if (lo) lo.addEventListener('click', logout);
+        const scid = document.getElementById('btnSaveClientId');
+        if (scid) scid.addEventListener('click', () => {
+          const val = (document.getElementById('inputClientId').value || '').trim();
+          state.clientId = val;
+          safeSetStr(CLIENT_ID_KEY, val);
+          showToast('Google Client ID diperbarui!');
+        });
+        const tt = document.getElementById('btnToggleThemeSettings');
+        if (tt) tt.addEventListener('click', () => { state.dark = !state.dark; render(); });
+        const bk = document.getElementById('btnBackupJson');
+        if (bk) bk.addEventListener('click', exportWorkspaceJSON);
+        const rsd = document.getElementById('btnResetData');
+        if (rsd) rsd.addEventListener('click', () => {
+          confirmDialog('Reset Semua Data?', 'Tindakan ini akan mengosongkan seluruh jadwal, tugas, catatan, dan transaksi akun ini.', () => {
+            state.workspace = createEmptyWorkspace();
+            showToast('Data berhasil direset');
+          });
+        });
+      }
+
+      // === SERVICE WORKER (untuk PWA saat dihosting HTTPS) ===
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // === INIT ===
+      if (state.auth) loadWorkspaceForAuth();
+      render();
+    })();
+  </script>
+</body>
+</html>
